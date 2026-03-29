@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 배열 패턴 치트시트 - Day 1</title>
+<style>
+:root{--bg1:#fff;--bg2:#f5f4ef;--bg3:#edece7;--text1:#1a1a1a;--text2:#5f5e5a;--text3:#888780;--border:#e0dfda;--blue-bg:#E6F1FB;--blue-text:#0C447C;--purple-bg:#EEEDFE;--purple-text:#3C3489;--teal-bg:#E1F5EE;--teal-text:#085041;--red-bg:#FCEBEB;--red-text:#791F1F;--amber-bg:#FAEEDA;--amber-text:#633806;--font-mono:'Menlo','Monaco','Courier New',monospace;--radius:8px}
+@media(prefers-color-scheme:dark){:root{--bg1:#1a1a18;--bg2:#2c2c2a;--bg3:#3d3d3a;--text1:#e8e6dd;--text2:#b4b2a9;--text3:#888780;--border:#444441;--blue-bg:#042C53;--blue-text:#B5D4F4;--purple-bg:#26215C;--purple-text:#CECBF6;--teal-bg:#04342C;--teal-text:#9FE1CB;--red-bg:#501313;--red-text:#F7C1C1;--amber-bg:#412402;--amber-text:#FAC775}}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text1);padding:20px;line-height:1.7}
+.container{max-width:720px;margin:0 auto}
+h1{font-size:20px;font-weight:500;margin-bottom:4px}
+.subtitle{font-size:13px;color:var(--text2);margin-bottom:20px}
+.pat-btn{padding:8px 14px;font-size:12px;cursor:pointer;border-radius:var(--radius);border:0.5px solid var(--border);background:transparent;color:var(--text2);transition:all .15s;white-space:nowrap}
+.pat-btn.active{background:var(--blue-bg);color:var(--blue-text);border-color:var(--blue-text)}
+.pat-btn:hover{border-color:var(--text3)}
+.grid-wrap{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.g{display:inline-grid;gap:2px}
+.c{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:500;border-radius:4px;transition:all .3s}
+.c-def{background:var(--bg2);color:var(--text1)}
+.c-hl{background:var(--blue-bg);color:var(--blue-text)}
+.c-hl2{background:var(--purple-bg);color:var(--purple-text)}
+.c-hl3{background:var(--teal-bg);color:var(--teal-text)}
+.c-warn{background:var(--red-bg);color:var(--red-text)}
+.arrow-label{font-size:20px;color:var(--text3);padding:0 4px}
+.code-block{background:var(--bg2);border-radius:var(--radius);padding:14px;font-family:var(--font-mono);font-size:12px;line-height:1.7;color:var(--text1);white-space:pre;overflow-x:auto;margin:8px 0}
+.tip{font-size:12px;padding:8px 12px;border-left:3px solid var(--blue-text);background:var(--blue-bg);color:var(--blue-text);border-radius:0;margin:8px 0;line-height:1.6}
+.warn-box{font-size:12px;padding:8px 12px;border-left:3px solid var(--red-text);background:var(--red-bg);color:var(--red-text);border-radius:0;margin:6px 0;line-height:1.6}
+.section{font-size:13px;font-weight:500;color:var(--text2);margin:14px 0 4px}
+.card{background:var(--bg1);border:0.5px solid var(--border);border-radius:12px;padding:20px;margin-top:16px}
+.btn-wrap{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Python 배열 패턴 치트시트</h1>
+<p class="subtitle">NH투자증권 코테 Day 1 — 구현/시뮬레이션 필수 패턴 7가지</p>
+
+<div class="card">
+<div class="btn-wrap" id="btns"></div>
+<div id="content"></div>
+</div>
+</div>
+
+<script>
+const patterns=[
+{id:0,label:"1. 배열 생성",
+grid:()=>{
+const g1=mkGrid(3,3,(i,j)=>({v:'0',cls:'c-def'}));
+return `<div class="section">N x M 0으로 초기화</div><div class="grid-wrap">${g1}</div>`;
+},
+code:`# 1차원
+arr = [0] * 5          # [0, 0, 0, 0, 0]
+
+# 2차원 N x M (올바른 방법)
+arr = [[0] * M for _ in range(N)]
+
+# 틀린 방법 (행이 같은 참조를 공유!)
+arr = [[0] * M] * N    # 한 행 바꾸면 전부 바뀜`,
+tip:'코테에서 가장 흔한 실수: [[0]*M]*N 으로 만들면 모든 행이 연결되어 한 칸만 바꿔도 전체 열이 바뀝니다.'
+},
+{id:1,label:"2. 90도 회전",
+grid:()=>{
+const before=mkGrid(3,3,(i,j)=>({v:[1,2,3,4,5,6,7,8,9][i*3+j],cls:j===0?'c-hl':'c-def'}));
+const after=mkGrid(3,3,(i,j)=>({v:[[7,4,1],[8,5,2],[9,6,3]][i][j],cls:i===2?'c-hl':'c-def'}));
+return `<div class="grid-wrap">${before}<span class="arrow-label">→</span>${after}</div>`;
+},
+code:`# 방법 1: 한 줄 (zip 활용)
+rotated = [list(row) for row in zip(*matrix[::-1])]
+
+# 방법 2: 직관적 이중 for문
+N = len(matrix)
+new = [[0]*N for _ in range(N)]
+for i in range(N):
+    for j in range(N):
+        new[j][N-1-i] = matrix[i][j]`,
+tip:'규칙: (i, j) → (j, N-1-i). 반시계는 (i, j) → (N-1-j, i)'
+},
+{id:2,label:"3. 전치 (transpose)",
+grid:()=>{
+const before=mkGrid(3,3,(i,j)=>({v:[1,2,3,4,5,6,7,8,9][i*3+j],cls:i===0&&j>0?'c-hl':'c-def'}));
+const after=mkGrid(3,3,(i,j)=>({v:[[1,4,7],[2,5,8],[3,6,9]][i][j],cls:j===0&&i>0?'c-hl':'c-def'}));
+return `<div class="grid-wrap">${before}<span class="arrow-label">→</span>${after}</div>`;
+},
+code:`# 한 줄
+transposed = [list(row) for row in zip(*matrix)]
+
+# 또는 이중 for (in-place)
+for i in range(N):
+    for j in range(i+1, N):   # i+1부터! (대각선 위만)
+        matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]`,
+tip:'행과 열이 뒤바뀜: (i, j) → (j, i). 90도 회전 = 전치 + 좌우반전'
+},
+{id:3,label:"4. 4/8방향 이동",
+grid:()=>{
+const dirs=[[null,'U',null],['L','*','R'],[null,'D',null]];
+const g1=mkGrid(3,3,(i,j)=>({v:dirs[i][j]||'',cls:dirs[i][j]==='*'?'c-hl':dirs[i][j]?'c-hl2':'c-def'}));
+const dirs8=[['↖','U','↗'],['L','*','R'],['↙','D','↘']];
+const g2=mkGrid(3,3,(i,j)=>({v:dirs8[i][j],cls:dirs8[i][j]==='*'?'c-hl':'c-hl2'}));
+return `<div class="section">4방향 vs 8방향</div><div class="grid-wrap">${g1}<span style="width:20px"></span>${g2}</div>`;
+},
+code:`# 4방향 (상하좌우)
+dx = [0, 0, -1, 1]
+dy = [-1, 1, 0, 0]
+
+# 8방향 (대각선 포함)
+dx = [0, 0, -1, 1, -1, -1, 1, 1]
+dy = [-1, 1, 0, 0, -1, 1, -1, 1]
+
+# 이동 + 범위 체크 패턴
+for d in range(4):
+    nx, ny = x + dx[d], y + dy[d]
+    if 0 <= nx < N and 0 <= ny < M:
+        # 유효한 좌표만 처리
+        pass`,
+tip:'BFS/DFS 격자 탐색의 기본 뼈대. 이 패턴을 통째로 외우세요!'
+},
+{id:4,label:"5. 나선형 순회",
+grid:()=>{
+const order=[[1,2,3],[8,9,4],[7,6,5]];
+const cls=[[0,0,0],[2,3,0],[2,2,0]];
+const colors=['c-hl','c-hl2','c-hl3','c-warn'];
+const g=mkGrid(3,3,(i,j)=>({v:order[i][j],cls:colors[cls[i][j]]}));
+return `<div class="grid-wrap">${g}</div>`;
+},
+code:`def spiral(matrix):
+    result = []
+    while matrix:
+        result += matrix.pop(0)       # 윗줄 꺼내기
+        matrix = list(zip(*matrix))   # 전치
+        matrix = [list(r) for r in matrix]
+        matrix.reverse()              # 뒤집기
+    return result
+
+# 또는 경계 좁혀가며 순회
+top, bottom, left, right = 0, N-1, 0, M-1
+while top <= bottom and left <= right:
+    for j in range(left, right+1): res.append(matrix[top][j])
+    top += 1
+    for i in range(top, bottom+1): res.append(matrix[i][right])
+    right -= 1
+    # ... (하, 좌도 동일 패턴)`,
+tip:'pop + transpose + reverse 반복이 가장 짧은 풀이. 경계 변수 방식은 길지만 직관적.'
+},
+{id:5,label:"6. 부분배열/슬라이싱",
+grid:()=>{
+const g=mkGrid(1,7,(i,j)=>({v:[10,20,30,40,50,60,70][j],cls:j>=2&&j<=4?'c-hl':'c-def'}));
+return `<div class="section">arr[2:5] → 인덱스 2, 3, 4</div><div class="grid-wrap">${g}</div>`;
+},
+code:`arr = [10, 20, 30, 40, 50, 60, 70]
+
+arr[2:5]      # [30, 40, 50]  (2이상 5미만)
+arr[:3]       # [10, 20, 30]  (처음~2)
+arr[4:]       # [50, 60, 70]  (4~끝)
+arr[-2:]      # [60, 70]      (뒤에서 2개)
+arr[::-1]     # [70,60,...,10] (뒤집기)
+arr[::2]      # [10, 30, 50, 70] (짝수 인덱스)
+
+# 2차원 행/열 추출
+row = matrix[i]                # i번째 행
+col = [r[j] for r in matrix]   # j번째 열`,
+tip:'슬라이싱은 [start:end:step]. end는 미포함! arr[::-1]은 뒤집기 단축키.'
+},
+{id:6,label:"7. 함정 모음",
+grid:()=>{
+return `<div style="display:flex;flex-direction:column;gap:6px;margin:8px 0">
+<div class="warn-box"><span style="font-weight:500">i/j 뒤바뀜</span> — arr[i][j]에서 i=행, j=열. 회전/전치에서 가장 많이 틀림</div>
+<div class="warn-box"><span style="font-weight:500">얕은 복사</span> — arr2 = arr[:] 해도 내부 리스트는 같은 참조. import copy; copy.deepcopy(arr) 필요</div>
+<div class="warn-box"><span style="font-weight:500">범위 초과</span> — N x M 배열에서 i는 0~N-1, j는 0~M-1. N과 M 헷갈리기 쉬움</div>
+<div class="warn-box"><span style="font-weight:500">순회 중 수정</span> — for문 돌면서 배열 크기를 바꾸면 인덱스가 어긋남. 복사본을 순회하세요</div>
+</div>`;
+},
+code:`# 얕은 복사 vs 깊은 복사
+import copy
+arr2 = copy.deepcopy(arr)    # 완전 독립 복사
+
+# N x M 헷갈림 방지
+N = len(matrix)              # 행 수
+M = len(matrix[0])           # 열 수
+# → i는 range(N), j는 range(M)
+
+# 순회 중 수정 방지
+for val in arr[:]:           # 복사본 순회
+    if val < 0:
+        arr.remove(val)`,
+tip:'코테에서 배열 문제 틀리는 이유의 80%가 여기 있습니다. 특히 i/j 뒤바뀜!'
+}
+];
+
+let curP=0;
+
+function mkGrid(rows,cols,cellFn){
+let h=`<div class="g" style="grid-template-columns:repeat(${cols},36px)">`;
+for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+const{v,cls}=cellFn(i,j);
+h+=`<div class="c ${cls}">${v}</div>`;
+}
+return h+'</div>';
+}
+
+function render(){
+document.getElementById('btns').innerHTML=patterns.map(p=>
+`<div class="pat-btn${p.id===curP?' active':''}" onclick="go(${p.id})">${p.label}</div>`
+).join('');
+const p=patterns[curP];
+document.getElementById('content').innerHTML=`
+${p.grid()}
+<div class="code-block">${p.code}</div>
+<div class="tip">${p.tip}</div>
+`;
+}
+
+function go(id){curP=id;render();}
+render();
+</script>
+</body>
+</html>

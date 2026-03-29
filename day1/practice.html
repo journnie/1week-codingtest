@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1 구현/시뮬레이션 - NH투자증권 코테 준비</title>
+<style>
+:root{--bg1:#fff;--bg2:#f5f4ef;--bg3:#edece7;--text1:#1a1a1a;--text2:#5f5e5a;--text3:#888780;--border:#e0dfda;--blue-bg:#E6F1FB;--blue-text:#0C447C;--purple-bg:#EEEDFE;--purple-text:#3C3489;--teal-bg:#E1F5EE;--teal-text:#085041;--red-bg:#FCEBEB;--red-text:#791F1F;--green-bg:#EAF3DE;--green-text:#27500A;--amber-bg:#FAEEDA;--amber-text:#633806;--font-mono:'Menlo','Monaco','Courier New',monospace;--radius:8px}
+@media(prefers-color-scheme:dark){:root{--bg1:#1a1a18;--bg2:#2c2c2a;--bg3:#3d3d3a;--text1:#e8e6dd;--text2:#b4b2a9;--text3:#888780;--border:#444441;--blue-bg:#042C53;--blue-text:#B5D4F4;--purple-bg:#26215C;--purple-text:#CECBF6;--teal-bg:#04342C;--teal-text:#9FE1CB;--red-bg:#501313;--red-text:#F7C1C1;--green-bg:#173404;--green-text:#C0DD97;--amber-bg:#412402;--amber-text:#FAC775}}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text1);padding:20px;line-height:1.7}
+.container{max-width:760px;margin:0 auto}
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--border);margin-bottom:16px;overflow-x:auto}
+.tab{padding:10px 16px;font-size:13px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.tab.active{color:var(--text1);font-weight:500;border-bottom-color:var(--blue-text)}
+.tab:hover{color:var(--text1)}
+.editor-wrap{position:relative;border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--bg2)}
+.editor-wrap:focus-within{border-color:var(--blue-text)}
+.editor-header{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;border-bottom:0.5px solid var(--border);background:var(--bg3)}
+.editor-header span{font-size:11px;color:var(--text3)}
+.editor-body{display:flex;position:relative}
+.line-nums{padding:10px 8px 10px 0;text-align:right;font-family:var(--font-mono);font-size:13px;line-height:1.65;color:var(--text3);user-select:none;min-width:40px;border-right:0.5px solid var(--border);background:var(--bg3);overflow:hidden;white-space:pre;display:block}
+.ed{flex:1;padding:10px 12px;font-family:var(--font-mono);font-size:13px;line-height:1.65;border:none;background:transparent;color:var(--text1);resize:none;outline:none;tab-size:4;white-space:pre;overflow-x:auto;overflow-y:auto;min-height:220px;word-wrap:normal;overflow-wrap:normal}
+.ex-box{background:var(--bg2);border-radius:var(--radius);padding:12px;font-family:var(--font-mono);font-size:12px;line-height:1.6;margin:6px 0;white-space:pre-wrap;color:var(--text1)}
+.res-item{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;border-radius:var(--radius);margin:4px 0;font-size:13px}
+.pass{background:var(--green-bg);color:var(--green-text)}
+.fail{background:var(--red-bg);color:var(--red-text)}
+.err{background:var(--amber-bg);color:var(--amber-text)}
+.run-btn{padding:10px 24px;font-size:14px;font-weight:500;cursor:pointer;background:var(--blue-bg);color:var(--blue-text);border:none;border-radius:var(--radius);transition:opacity .15s}
+.run-btn:hover{opacity:.85}
+.run-btn:disabled{opacity:.5;cursor:not-allowed}
+.hint-btn{padding:6px 14px;font-size:12px;cursor:pointer;border:0.5px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--text2)}
+.hint-btn:hover{border-color:var(--text3)}
+.section-label{font-size:13px;font-weight:500;color:var(--text2);margin:16px 0 6px}
+.concept-card{background:var(--bg2);border-radius:var(--radius);padding:14px;margin:8px 0;font-size:13px;line-height:1.7;color:var(--text1)}
+.concept-card code{font-family:var(--font-mono);font-size:12px;background:var(--bg3);padding:1px 5px;border-radius:4px}
+.score-bar{display:flex;gap:8px;align-items:center;margin:12px 0}
+.score-dot{width:10px;height:10px;border-radius:50%;background:var(--border)}
+.score-dot.p{background:var(--green-text)}
+.score-dot.f{background:var(--red-text)}
+.kb{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;border:0.5px solid var(--border);color:var(--text2);font-family:var(--font-mono);background:var(--bg3)}
+.loading-bar{height:3px;background:var(--blue-bg);border-radius:2px;animation:load 1.5s ease-in-out infinite}
+@keyframes load{0%{width:0}50%{width:70%}100%{width:100%}}
+.card{background:var(--bg1);border:0.5px solid var(--border);border-radius:12px;padding:20px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+<span style="font-size:12px;padding:3px 10px;border-radius:var(--radius);background:var(--purple-bg);color:var(--purple-text)">Day 1</span>
+<span style="font-size:18px;font-weight:500">구현/시뮬레이션</span>
+<span id="engine-status" style="font-size:11px;color:var(--text3);margin-left:auto"></span>
+</div>
+<div id="load-bar" style="margin-bottom:12px"><div class="loading-bar"></div></div>
+
+<div class="card">
+<div class="tabs" id="tabs"></div>
+<div id="panel"></div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+<script>
+let pyodide=null;
+let pyReady=false;
+
+async function initPy(){
+document.getElementById('engine-status').textContent='Python 엔진 로딩 중...';
+try{
+pyodide=await loadPyodide();
+pyReady=true;
+document.getElementById('engine-status').textContent='Python 준비 완료';
+document.getElementById('engine-status').style.color='var(--green-text)';
+document.getElementById('load-bar').style.display='none';
+const btn=document.getElementById('run-btn');
+if(btn)btn.disabled=false;
+}catch(e){
+document.getElementById('engine-status').textContent='Python 로딩 실패 — 페이지 새로고침 해주세요';
+document.getElementById('engine-status').style.color='var(--red-text)';
+document.getElementById('load-bar').style.display='none';
+}
+}
+initPy();
+
+const INDENT='    ';
+const PAIRS={'(':')','{':'}','[':']'};
+
+function setupEditor(ta){
+if(!ta||ta._setup)return;
+ta._setup=true;
+const lnEl=document.getElementById('line-nums');
+function syncLines(){if(!lnEl)return;const n=ta.value.split('\n').length;const nums=[];for(let i=1;i<=n;i++)nums.push(String(i));lnEl.textContent=nums.join('\n');}
+function syncScroll(){if(lnEl)lnEl.scrollTop=ta.scrollTop;}
+ta.addEventListener('input',syncLines);
+ta.addEventListener('scroll',syncScroll);
+syncLines();
+ta.addEventListener('keydown',function(e){
+const start=ta.selectionStart,end=ta.selectionEnd,val=ta.value;
+if(e.key==='Tab'){
+e.preventDefault();
+if(e.shiftKey){const ls=val.lastIndexOf('\n',start-1)+1;if(start===end){if(val.substring(ls,ls+4)===INDENT){ta.value=val.substring(0,ls)+val.substring(ls+4);ta.selectionStart=ta.selectionEnd=Math.max(ls,start-4);}}else{const b=val.substring(0,ls),s2=val.substring(ls,end),a=val.substring(end);const d=s2.split('\n').map(l=>l.startsWith(INDENT)?l.substring(4):l);ta.value=b+d.join('\n')+a;ta.selectionStart=ls;ta.selectionEnd=ls+d.join('\n').length;}}
+else{if(start===end){ta.value=val.substring(0,start)+INDENT+val.substring(end);ta.selectionStart=ta.selectionEnd=start+4;}else{const ls=val.lastIndexOf('\n',start-1)+1;const b=val.substring(0,ls),s2=val.substring(ls,end),a=val.substring(end);const ind=s2.split('\n').map(l=>INDENT+l);ta.value=b+ind.join('\n')+a;ta.selectionStart=ls;ta.selectionEnd=ls+ind.join('\n').length;}}
+syncLines();codes[P[cur].id]=ta.value;return;}
+if(e.key==='Enter'){e.preventDefault();const ls=val.lastIndexOf('\n',start-1)+1;const cl=val.substring(ls,start);const m=cl.match(/^(\s*)/);let ind=m?m[1]:'';if(val[start-1]===':'||val[start-1]==='{'||val[start-1]==='['||val[start-1]==='(')ind+=INDENT;ta.value=val.substring(0,start)+'\n'+ind+val.substring(end);ta.selectionStart=ta.selectionEnd=start+1+ind.length;syncLines();codes[P[cur].id]=ta.value;return;}
+if(PAIRS[e.key]&&start===end){e.preventDefault();ta.value=val.substring(0,start)+e.key+PAIRS[e.key]+val.substring(end);ta.selectionStart=ta.selectionEnd=start+1;codes[P[cur].id]=ta.value;return;}
+if((e.key===')'||e.key===']'||e.key==='}')&&val[start]===e.key&&start===end){e.preventDefault();ta.selectionStart=ta.selectionEnd=start+1;return;}
+if(e.key==='Backspace'&&start===end&&start>0&&PAIRS[val[start-1]]&&PAIRS[val[start-1]]===val[start]){e.preventDefault();ta.value=val.substring(0,start-1)+val.substring(start+1);ta.selectionStart=ta.selectionEnd=start-1;syncLines();codes[P[cur].id]=ta.value;return;}
+});
+ta.addEventListener('input',function(){codes[P[cur].id]=ta.value;});
+}
+
+const P=[
+{id:"concept",label:"개념 정리",type:"concept"},
+{id:"p1",label:"Q1. 문자열 압축",type:"problem",diff:"Silver V",
+desc:"연속으로 같은 문자가 반복되는 문자열을 압축하세요.\n각 문자 뒤에 연속 등장 횟수를 붙입니다.",
+exIn:'"aaabbcdddd"',exOut:'"a3b2c1d4"',exIn2:'"xyz"',exOut2:'"x1y1z1"',
+tmpl:"def solution(s):\n    # s: 알파벳 소문자 문자열 (1 <= len(s) <= 1000)\n    # return: 압축된 문자열\n    pass",
+tests:[{c:'solution("aaabbcdddd")',exp:"a3b2c1d4"},{c:'solution("xyz")',exp:"x1y1z1"},{c:'solution("a")',exp:"a1"},{c:'solution("aabbcc")',exp:"a2b2c2"},{c:'solution("aaaaaaaaaa")',exp:"a10"}],
+hint:"현재 문자와 이전 문자를 비교하며 count를 세세요.\n문자가 바뀌면 결과에 추가하고 count를 리셋.\n마지막 그룹도 잊지 마세요!"},
+{id:"p2",label:"Q2. 행렬 회전",type:"problem",diff:"Silver IV",
+desc:"N×N 2차원 배열을 시계 방향으로 90도 회전한 결과를 반환하세요.\n\n핵심: 원래 (i, j) → 회전 후 (j, N-1-i)",
+exIn:"[[1,2,3],\n [4,5,6],\n [7,8,9]]",exOut:"[[7,4,1],\n [8,5,2],\n [9,6,3]]",exIn2:"[[1,2],\n [3,4]]",exOut2:"[[3,1],\n [4,2]]",
+tmpl:"def solution(matrix):\n    # matrix: N x N 2차원 리스트 (1 <= N <= 100)\n    # return: 90도 시계방향 회전된 2차원 리스트\n    pass",
+tests:[{c:'solution([[1,2,3],[4,5,6],[7,8,9]])',exp:[[7,4,1],[8,5,2],[9,6,3]]},{c:'solution([[1,2],[3,4]])',exp:[[3,1],[4,2]]},{c:'solution([[1]])',exp:[[1]]},{c:'solution([[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]])',exp:[[13,9,5,1],[14,10,6,2],[15,11,7,3],[16,12,8,4]]}],
+hint:"[list(r) for r in zip(*matrix[::-1])]\n또는 이중 for문: new[j][N-1-i] = old[i][j]"},
+{id:"p3",label:"Q3. 로봇 시뮬레이션",type:"problem",diff:"Silver II",
+desc:'N×N 격자 위 (0,0)에서 출발하는 로봇입니다.\n명령: U(y-1), D(y+1), L(x-1), R(x+1)\n격자 밖으로 나가는 명령은 무시합니다.\n최종 [x, y]를 반환하세요.',
+exIn:'n=5, commands=["R","R","D","D","L"]',exOut:"[1, 2]",exIn2:'n=3, commands=["U","L","R","R","R","D"]',exOut2:"[2, 1]",
+tmpl:'def solution(n, commands):\n    # n: 격자 크기, commands: 명령어 리스트\n    # return: 최종 위치 [x, y]\n    pass',
+tests:[{c:'solution(5,["R","R","D","D","L"])',exp:[1,2]},{c:'solution(3,["U","L","R","R","R","D"])',exp:[2,1]},{c:'solution(1,["U","D","L","R"])',exp:[0,0]},{c:'solution(4,["R","R","R","R","R","D","D","D","D"])',exp:[3,3]},{c:'solution(3,[])',exp:[0,0]}],
+hint:'move={"U":(0,-1),"D":(0,1),"L":(-1,0),"R":(1,0)}\n이동 후 0 <= nx < n 범위 체크'},
+{id:"p4",label:"Q4. 괄호 깊이",type:"problem",diff:"Gold V",
+desc:'괄호 문자열의 최대 중첩 깊이를 반환하세요.\n올바르지 않으면 -1을 반환합니다.\n\n사용 괄호: (, ), [, ]\n교차 불가: ([)] → -1',
+exIn:'"((()))"',exOut:"3",exIn2:'"([()])"',exOut2:"3",
+tmpl:'def solution(s):\n    # s: 괄호 문자열\n    # return: 최대 깊이 (올바르지 않으면 -1)\n    pass',
+tests:[{c:'solution("((()))")',exp:3},{c:'solution("(())()")',exp:2},{c:'solution("(()")',exp:-1},{c:'solution("([()])")',exp:3},{c:'solution("([)]")',exp:-1},{c:'solution("()")',exp:1},{c:'solution("")',exp:0},{c:'solution("[([])][]")',exp:3}],
+hint:'스택에 여는 괄호를 push, 닫는 괄호 → top 매칭 확인\nlen(stack)이 현재 깊이 → max_depth 갱신'}
+];
+
+let cur=0;const codes={};const results={};
+P.forEach(p=>{if(p.tmpl)codes[p.id]=p.tmpl;});
+
+function renderTabs(){
+document.getElementById('tabs').innerHTML=P.map((p,i)=>{
+const r=results[p.id];let badge='';
+if(r){const pc=r.filter(x=>x.pass).length;const al=r.length;
+badge=pc===al?` <span style="color:var(--green-text);font-size:11px">${pc}/${al}</span>`:` <span style="color:var(--red-text);font-size:11px">${pc}/${al}</span>`;}
+return `<div class="tab${i===cur?' active':''}" onclick="switchTab(${i})">${p.label}${badge}</div>`;
+}).join('');
+}
+
+function switchTab(i){cur=i;renderTabs();renderPanel();
+requestAnimationFrame(()=>{const ta=document.getElementById('code-editor');if(ta)setupEditor(ta);});}
+
+function renderPanel(){
+const p=P[cur];if(p.type==='concept'){renderConcept();return;}
+const r=results[p.id];let resHTML='';
+if(r){
+const pc=r.filter(x=>x.pass).length;
+resHTML=`<div class="section-label">채점 결과 (${pc}/${r.length})</div>`;
+resHTML+=`<div class="score-bar">${r.map(x=>`<div class="score-dot ${x.pass?'p':'f'}"></div>`).join('')}</div>`;
+resHTML+=r.map((x,i)=>{
+const cls=x.error?'err':x.pass?'pass':'fail';
+const label=x.error?'ERROR':x.pass?'PASS':'FAIL';
+let detail=`TC${i+1}: ${x.call} → expected: ${x.expStr}`;
+if(!x.pass&&!x.error) detail+=` / got: ${x.actStr}`;
+if(x.error) detail=`TC${i+1}: ${x.call}\n${x.error}`;
+return `<div class="res-item ${cls}"><span style="font-weight:500;min-width:42px">${label}</span><pre style="font-family:var(--font-mono);font-size:12px;margin:0;white-space:pre-wrap;flex:1">${detail}</pre></div>`;
+}).join('');
+}
+document.getElementById('panel').innerHTML=`
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+<span style="font-size:12px;padding:3px 10px;border-radius:var(--radius);background:var(--bg2);color:var(--text2)">${p.diff}</span>
+</div>
+<div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin-bottom:12px">${p.desc}</div>
+<div class="section-label">예제</div>
+<div class="ex-box">Input:  ${p.exIn}\nOutput: ${p.exOut}</div>
+<div class="ex-box">Input:  ${p.exIn2}\nOutput: ${p.exOut2}</div>
+<div class="section-label" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+<span>코드 작성</span>
+<span style="font-size:11px;font-weight:400;color:var(--text3)">
+<span class="kb">Tab</span> 들여쓰기
+<span class="kb">Shift+Tab</span> 내어쓰기
+<span class="kb">Enter</span> 자동인덴트
+</span>
+</div>
+<div class="editor-wrap">
+<div class="editor-header"><span>Python 3</span><span>solution.py</span></div>
+<div class="editor-body">
+<div class="line-nums" id="line-nums"></div>
+<textarea class="ed" id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off">${codes[p.id]||p.tmpl}</textarea>
+</div>
+</div>
+<div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+<button class="run-btn" id="run-btn" onclick="runCode()" ${pyReady?'':'disabled'}>채점하기</button>
+<button class="hint-btn" onclick="showHint()">힌트 보기</button>
+<button class="hint-btn" onclick="resetCode()">초기화</button>
+<span id="status" style="font-size:13px;color:var(--text2)">${pyReady?'':'Python 로딩 중...'}</span>
+</div>
+<div id="hint-area"></div>
+<div id="results">${resHTML}</div>`;
+requestAnimationFrame(()=>{const ta=document.getElementById('code-editor');if(ta)setupEditor(ta);});
+}
+
+function resetCode(){const p=P[cur];codes[p.id]=p.tmpl;results[p.id]=null;renderTabs();renderPanel();}
+function showHint(){const p=P[cur];document.getElementById('hint-area').innerHTML=`<div class="concept-card" style="margin-top:10px;border-left:3px solid var(--blue-text);border-radius:0;white-space:pre-wrap">${p.hint}</div>`;}
+
+async function runCode(){
+if(!pyReady){document.getElementById('status').textContent='Python 엔진 아직 로딩 중...';return;}
+const p=P[cur];const code=document.getElementById('code-editor').value;codes[p.id]=code;
+const btn=document.getElementById('run-btn');const status=document.getElementById('status');
+btn.disabled=true;status.textContent='실행 중...';
+const testResults=[];
+for(let i=0;i<p.tests.length;i++){
+const t=p.tests[i];
+try{
+pyodide.runPython(code);
+const actual=pyodide.runPython(`
+import json
+result=${t.c}
+json.dumps(result)
+`);
+const actualVal=JSON.parse(actual);
+const expStr=JSON.stringify(t.exp);
+const actStr=JSON.stringify(actualVal);
+testResults.push({pass:expStr===actStr,call:t.c,expStr,actStr,error:null});
+}catch(e){
+let errMsg=String(e.message||e);
+const lines=errMsg.split('\n');
+const useful=lines.filter(l=>!l.trim().startsWith('at ')).slice(-3).join('\n');
+testResults.push({pass:false,call:t.c,expStr:JSON.stringify(t.exp),actStr:'ERROR',error:useful});
+}
+}
+results[p.id]=testResults;
+const pc=testResults.filter(x=>x.pass).length;
+status.textContent=pc===testResults.length?'All passed!':pc+'/'+testResults.length+' passed';
+btn.disabled=false;renderTabs();renderPanel();
+}
+
+function renderConcept(){
+document.getElementById('panel').innerHTML=`
+<div class="concept-card">
+<div style="font-weight:500;margin-bottom:8px">Python 구현 필수 패턴</div>
+<div style="margin-top:8px"><span style="font-weight:500;color:var(--blue-text)">1. 문자열 순회 + 카운팅</span><br>연속 문자 비교, <code>enumerate()</code>, 슬라이싱 <code>s[i:j]</code></div>
+<div style="margin-top:8px"><span style="font-weight:500;color:var(--blue-text)">2. 2차원 배열 조작</span><br>회전: <code>[list(r) for r in zip(*matrix[::-1])]</code></div>
+<div style="margin-top:8px"><span style="font-weight:500;color:var(--blue-text)">3. 시뮬레이션 (방향 이동)</span><br><code>dx,dy=[0,0,-1,1],[-1,1,0,0]</code> + 범위 체크</div>
+<div style="margin-top:8px"><span style="font-weight:500;color:var(--blue-text)">4. 스택 활용</span><br>괄호: <code>stack.append()</code> / <code>stack.pop()</code> / <code>stack[-1]</code></div>
+</div>
+<div class="concept-card">
+<div style="font-weight:500;margin-bottom:8px">Java → Python 치트시트</div>
+<table style="width:100%;font-size:12px;font-family:var(--font-mono);border-collapse:collapse">
+<tr style="border-bottom:0.5px solid var(--border)"><td style="padding:6px 4px;color:var(--text2)">HashMap</td><td style="padding:6px 4px"><code>dict()</code> / <code>defaultdict(int)</code></td></tr>
+<tr style="border-bottom:0.5px solid var(--border)"><td style="padding:6px 4px;color:var(--text2)">ArrayList</td><td style="padding:6px 4px"><code>list()</code></td></tr>
+<tr style="border-bottom:0.5px solid var(--border)"><td style="padding:6px 4px;color:var(--text2)">PriorityQueue</td><td style="padding:6px 4px"><code>heapq.heappush(h, v)</code></td></tr>
+<tr style="border-bottom:0.5px solid var(--border)"><td style="padding:6px 4px;color:var(--text2)">ArrayDeque</td><td style="padding:6px 4px"><code>collections.deque()</code></td></tr>
+<tr style="border-bottom:0.5px solid var(--border)"><td style="padding:6px 4px;color:var(--text2)">for(i=0;i&lt;n;i++)</td><td style="padding:6px 4px"><code>for i in range(n):</code></td></tr>
+<tr><td style="padding:6px 4px;color:var(--text2)">i++</td><td style="padding:6px 4px"><code>i += 1</code> (++/-- 없음!)</td></tr>
+</table>
+</div>
+<div style="margin-top:16px"><button class="run-btn" onclick="switchTab(1)" style="width:100%">Q1. 문자열 압축 풀러 가기</button></div>`;
+}
+
+renderTabs();renderPanel();
+</script>
+</body>
+</html>

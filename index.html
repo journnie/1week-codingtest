@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1주 코테 벼락치기 — 코딩테스트 속성 로드맵</title>
+    <meta
+      name="description"
+      content="알고리즘을 잊은 자를 위한 긴급 python 코테 수혈"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --card: #fff;
+        --text: #1a1a18;
+        --sub: #6b6b66;
+        --mute: #a3a39e;
+        --border: #e8e7e2;
+        --accent: #2563eb;
+        --accent-bg: #eff5ff;
+        --green: #16a34a;
+        --green-bg: #ecfdf5;
+        --amber: #d97706;
+        --amber-bg: #fffbeb;
+        --purple: #7c3aed;
+        --purple-bg: #f5f3ff;
+        --teal: #0d9488;
+        --teal-bg: #f0fdfa;
+        --mono: "Menlo", "Monaco", "Courier New", monospace;
+        --r: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141413;
+          --card: #1e1e1c;
+          --text: #e8e6dd;
+          --sub: #a3a19a;
+          --mute: #6b6966;
+          --border: #333330;
+          --accent: #60a5fa;
+          --accent-bg: #1e2a3a;
+          --green: #4ade80;
+          --green-bg: #14291e;
+          --amber: #fbbf24;
+          --amber-bg: #2a2210;
+          --purple: #a78bfa;
+          --purple-bg: #1f1a2e;
+          --teal: #5eead4;
+          --teal-bg: #132e2b;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font-family: "Pretendard", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px 20px 80px;
+      }
+      .hero {
+        text-align: center;
+        padding: 48px 0 40px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px 14px;
+        border-radius: 20px;
+        background: var(--accent-bg);
+        color: var(--accent);
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 8px;
+      }
+      .hero p {
+        font-size: 15px;
+        color: var(--sub);
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 32px 0;
+      }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 16px;
+        text-align: center;
+      }
+      .stat-val {
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .stat-label {
+        font-size: 12px;
+        color: var(--mute);
+        margin-top: 2px;
+      }
+      .section-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--mute);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 40px 0 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .coverage {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 12px 0 32px;
+      }
+      .cov-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 16px;
+      }
+      .cov-card h3 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .cov-card p {
+        font-size: 12px;
+        color: var(--sub);
+        margin-bottom: 8px;
+      }
+      .cov-companies {
+        font-size: 12px;
+        color: var(--mute);
+        line-height: 1.8;
+      }
+      .day-grid {
+        display: grid;
+        gap: 8px;
+      }
+      .day {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 12px 16px;
+        text-decoration: none;
+        color: var(--text);
+        transition: all 0.15s;
+      }
+      .day:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+      .day-num {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--mute);
+        min-width: 44px;
+        font-family: var(--mono);
+      }
+      .day-info {
+        flex: 1;
+      }
+      .day-title {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .day-sub {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .day-tags {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .tag {
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: var(--bg);
+        color: var(--sub);
+        border: 1px solid var(--border);
+      }
+      .day-links {
+        display: flex;
+        gap: 6px;
+      }
+      .day-link {
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        color: var(--sub);
+        transition: all 0.15s;
+      }
+      .day-link:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .day-link.primary {
+        background: var(--accent-bg);
+        color: var(--accent);
+        border-color: transparent;
+      }
+      .coming {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .sql-note {
+        background: var(--teal-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 16px;
+        margin: 16px 0;
+        font-size: 13px;
+        color: var(--teal);
+      }
+      .tip-box {
+        background: var(--purple-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 16px;
+        margin: 16px 0;
+        font-size: 13px;
+        color: var(--purple);
+      }
+      .footer {
+        text-align: center;
+        margin-top: 60px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--mute);
+      }
+      @media (max-width: 600px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .coverage {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 24px;
+        }
+        .day {
+          flex-wrap: wrap;
+        }
+        .day-links {
+          width: 100%;
+          margin-top: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="hero">
+        <div class="badge">Silver ~ Gold 난이도 대기업</div>
+        <h1>1주 코테 벼락치기</h1>
+        <p>
+          알고리즘을 잊은 자를 위한 긴급 python 코테 수혈<br />7일 복기 로드맵 +
+          브라우저 Python 연습 환경
+        </p>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-val">7일</div>
+          <div class="stat-label">학습 기간</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">8유형</div>
+          <div class="stat-label">알고리즘 커버</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">S~G5</div>
+          <div class="stat-label">목표 난이도</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">20+</div>
+          <div class="stat-label">커버 기업 수</div>
+        </div>
+      </div>
+
+      <div class="section-title">어디까지 커버되나요?</div>
+      <div class="coverage">
+        <div class="cov-card" style="border-color: var(--green)">
+          <h3 style="color: var(--green)">목표하기 좋은 곳</h3>
+          <p>Silver ~ Gold 하위 난이도</p>
+          <div class="cov-companies">
+            금융권 IT (은행 · 증권 · 보험) · 대기업 IT 자회사 · 제조/유통 전산직
+            · SI/SM 기업
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">7일 로드맵</div>
+      <div class="day-grid">
+        <a class="day" href="day1/practice.html"
+          ><span class="day-num">DAY 1</span>
+          <div class="day-info">
+            <div class="day-title">구현 / 시뮬레이션</div>
+            <div class="day-tags">
+              <span class="tag">문자열</span><span class="tag">2D 배열</span
+              ><span class="tag">시뮬레이션</span><span class="tag">스택</span>
+            </div>
+          </div>
+          <div class="day-links">
+            <span class="day-link primary">연습</span
+            ><a class="day-link" href="day1/cheatsheet.html">치트시트</a>
+          </div></a
+        >
+
+        <div class="day coming">
+          <span class="day-num">DAY 2</span>
+          <div class="day-info">
+            <div class="day-title">BFS / DFS</div>
+            <div class="day-tags">
+              <span class="tag">격자 탐색</span
+              ><span class="tag">연결 요소</span
+              ><span class="tag">백트래킹</span>
+            </div>
+          </div>
+          <div class="day-links"><span class="day-link">준비 중</span></div>
+        </div>
+
+        <div class="day coming">
+          <span class="day-num">DAY 3</span>
+          <div class="day-info">
+            <div class="day-title">정렬 + 그리디</div>
+            <div class="day-tags">
+              <span class="tag">다중 정렬</span
+              ><span class="tag">활동 선택</span
+              ><span class="tag">복합 유형</span>
+            </div>
+          </div>
+          <div class="day-links"><span class="day-link">준비 중</span></div>
+        </div>
+
+        <div class="day coming">
+          <span class="day-num">DAY 4</span>
+          <div class="day-info">
+            <div class="day-title">DP (동적 프로그래밍)</div>
+            <div class="day-tags">
+              <span class="tag">1D DP</span><span class="tag">2D DP</span
+              ><span class="tag">LIS</span>
+            </div>
+          </div>
+          <div class="day-links"><span class="day-link">준비 중</span></div>
+        </div>
+
+        <div class="day coming">
+          <span class="day-num">DAY 5</span>
+          <div class="day-info">
+            <div class="day-title">이분탐색 + 투포인터</div>
+            <div class="day-tags">
+              <span class="tag">매개변수 탐색</span
+              ><span class="tag">슬라이딩 윈도우</span>
+            </div>
+          </div>
+          <div class="day-links"><span class="day-link">준비 중</span></div>
+        </div>
+
+        <div class="day coming">
+          <span class="day-num">DAY 6</span>
+          <div class="day-info">
+            <div class="day-title">자료구조 (Stack / Queue / Heap)</div>
+            <div class="day-tags">
+              <span class="tag">우선순위 큐</span
+              ><span class="tag">모노톤 스택</span>
+            </div>
+          </div>
+          <div class="day-links"><span class="day-link">준비 중</span></div>
+        </div>
+
+        <div class="day coming">
+          <span class="day-num">DAY 7</span>
+          <div class="day-info">
+            <div class="day-title">그래프 심화 + 총복습</div>
+            <div class="day-tags">
+              <span class="tag">다익스트라</span
+              ><span class="tag">위상정렬</span><span class="tag">총정리</span>
+            </div>
+          </div>
+          <div class="day-links"><span class="day-link">준비 중</span></div>
+        </div>
+      </div>
+
+      <div class="sql-note">
+        <strong>금융권(은행/증권/보험) 지원자라면?</strong> — 코테에 SQL
+        1~2문제가 같이 출제됩니다. 프로그래머스 SQL 고득점 Kit Lv2~3을
+        풀어두세요.
+      </div>
+
+      <div class="section-title">자료 모음</div>
+      <div class="day-grid">
+        <a class="day" href="day1/cheatsheet.html"
+          ><span class="day-num" style="color: var(--accent)">REF</span>
+          <div class="day-info">
+            <div class="day-title">Python 배열 패턴 치트시트</div>
+            <div class="day-sub">
+              배열 생성, 회전, 전치, 방향 이동, 나선형, 슬라이싱, 함정 모음
+            </div>
+          </div></a
+        >
+        <a class="day" href="notes/day1_summary.md"
+          ><span class="day-num" style="color: var(--green)">NOTE</span>
+          <div class="day-info">
+            <div class="day-title">Day 1 학습 정리</div>
+            <div class="day-sub">
+              최종 코드, 헷갈린 포인트, 범용 템플릿 4개, Java→Python 실수 패턴
+            </div>
+          </div></a
+        >
+      </div>
+
+      <div class="footer">
+        1주 코테 벼락치기 로드맵<br />
+        <span style="margin-top: 4px; display: inline-block"
+          >Contributions welcome!</span
+        >
+      </div>
+    </div>
+  </body>
+</html>
