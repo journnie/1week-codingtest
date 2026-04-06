@@ -1,8 +1,8 @@
-# Day 1 구현/시뮬레이션 — 학습 정리
+# Day 1 구현/시뮬레이션
 
 ## 범용 템플릿 4가지
 
-### 1. 연속 구간 처리 템플릿 (Q1에서 학습)
+### 1. 연속 구간 처리 템플릿
 
 ```python
 # 문자열 압축, 연속 중복 제거, 구간 카운팅 등에 재사용
@@ -22,7 +22,7 @@ return "".join(parts)
 
 ---
 
-### 2. 2차원 배열 변환 템플릿 (Q2에서 학습)
+### 2. 2차원 배열 변환 템플릿
 
 ```python
 # 90도 시계방향 회전
@@ -40,7 +40,7 @@ for i in range(N):
 
 ---
 
-### 3. 격자 이동 시뮬레이션 템플릿 (Q3에서 학습)
+### 3. 격자 이동 시뮬레이션 템플릿
 
 ```python
 # 딕셔너리 방향 매핑 + nx/ny 경계 체크
@@ -58,7 +58,7 @@ return [x, y]
 
 ---
 
-### 4. 스택 검증 템플릿 (Q4에서 학습)
+### 4. 스택 검증 템플릿
 
 ```python
 # 괄호 검증, 태그 매칭, 수식 유효성 등에 재사용
@@ -83,8 +83,6 @@ return max_depth if not stack else -1  # ★ 잔여 체크
 
 ### Q1. 문자열 압축 (Silver V) ✅
 
-**최종 코드:**
-
 ```python
 def solution(s):
     if not s:
@@ -107,8 +105,6 @@ def solution(s):
 
 ### Q2. 행렬 회전 (Silver IV) ✅
 
-**최종 코드:**
-
 ```python
 def solution(matrix):
     N = len(matrix)
@@ -124,8 +120,6 @@ def solution(matrix):
 ---
 
 ### Q3. 로봇 시뮬레이션 (Silver II) ✅
-
-**최종 코드:**
 
 ```python
 def solution(n, commands):
@@ -144,8 +138,6 @@ def solution(n, commands):
 ---
 
 ### Q4. 괄호 깊이 (Gold V) ✅
-
-**최종 코드:**
 
 ```python
 def solution(s):

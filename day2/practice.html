@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 BFS/DFS - 1주 코테 벼락치기</title>
+<style>
+:root{--bg1:#fff;--bg2:#f5f4ef;--bg3:#edece7;--text1:#1a1a1a;--text2:#5f5e5a;--text3:#888780;--border:#e0dfda;--blue-bg:#E6F1FB;--blue-text:#0C447C;--purple-bg:#EEEDFE;--purple-text:#3C3489;--teal-bg:#E1F5EE;--teal-text:#085041;--red-bg:#FCEBEB;--red-text:#791F1F;--green-bg:#EAF3DE;--green-text:#27500A;--amber-bg:#FAEEDA;--amber-text:#633806;--font-mono:'Menlo','Monaco','Courier New',monospace;--radius:8px}
+@media(prefers-color-scheme:dark){:root{--bg1:#1a1a18;--bg2:#2c2c2a;--bg3:#3d3d3a;--text1:#e8e6dd;--text2:#b4b2a9;--text3:#888780;--border:#444441;--blue-bg:#042C53;--blue-text:#B5D4F4;--purple-bg:#26215C;--purple-text:#CECBF6;--teal-bg:#04342C;--teal-text:#9FE1CB;--red-bg:#501313;--red-text:#F7C1C1;--green-bg:#173404;--green-text:#C0DD97;--amber-bg:#412402;--amber-text:#FAC775}}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text1);padding:20px;line-height:1.7}
+.container{max-width:760px;margin:0 auto}
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--border);margin-bottom:16px;overflow-x:auto}
+.tab{padding:10px 16px;font-size:13px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.tab.active{color:var(--text1);font-weight:500;border-bottom-color:var(--blue-text)}
+.tab:hover{color:var(--text1)}
+.editor-wrap{position:relative;border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--bg2)}
+.editor-wrap:focus-within{border-color:var(--blue-text)}
+.editor-header{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;border-bottom:0.5px solid var(--border);background:var(--bg3)}
+.editor-header span{font-size:11px;color:var(--text3)}
+.editor-body{display:flex;position:relative}
+.line-nums{padding:10px 8px 10px 0;text-align:right;font-family:var(--font-mono);font-size:13px;line-height:1.65;color:var(--text3);user-select:none;min-width:40px;border-right:0.5px solid var(--border);background:var(--bg3);overflow:hidden;white-space:pre;display:block}
+.ed{flex:1;padding:10px 12px;font-family:var(--font-mono);font-size:13px;line-height:1.65;border:none;background:transparent;color:var(--text1);resize:none;outline:none;tab-size:4;white-space:pre;overflow-x:auto;overflow-y:auto;min-height:260px;word-wrap:normal;overflow-wrap:normal}
+.ex-box{background:var(--bg2);border-radius:var(--radius);padding:12px;font-family:var(--font-mono);font-size:12px;line-height:1.6;margin:6px 0;white-space:pre-wrap;color:var(--text1)}
+.res-item{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;border-radius:var(--radius);margin:4px 0;font-size:13px}
+.pass{background:var(--green-bg);color:var(--green-text)}
+.fail{background:var(--red-bg);color:var(--red-text)}
+.err{background:var(--amber-bg);color:var(--amber-text)}
+.run-btn{padding:10px 24px;font-size:14px;font-weight:500;cursor:pointer;background:var(--blue-bg);color:var(--blue-text);border:none;border-radius:var(--radius);transition:opacity .15s}
+.run-btn:hover{opacity:.85}
+.run-btn:disabled{opacity:.5;cursor:not-allowed}
+.hint-btn{padding:6px 14px;font-size:12px;cursor:pointer;border:0.5px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--text2)}
+.hint-btn:hover{border-color:var(--text3)}
+.section-label{font-size:13px;font-weight:500;color:var(--text2);margin:16px 0 6px}
+.concept-card{background:var(--bg2);border-radius:var(--radius);padding:14px;margin:8px 0;font-size:13px;line-height:1.7;color:var(--text1)}
+.concept-card code{font-family:var(--font-mono);font-size:12px;background:var(--bg3);padding:1px 5px;border-radius:4px}
+.score-bar{display:flex;gap:8px;align-items:center;margin:12px 0}
+.score-dot{width:10px;height:10px;border-radius:50%;background:var(--border)}
+.score-dot.p{background:var(--green-text)}
+.score-dot.f{background:var(--red-text)}
+.kb{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;border:0.5px solid var(--border);color:var(--text2);font-family:var(--font-mono);background:var(--bg3)}
+.loading-bar{height:3px;background:var(--blue-bg);border-radius:2px;animation:load 1.5s ease-in-out infinite}
+@keyframes load{0%{width:0}50%{width:70%}100%{width:100%}}
+.card{background:var(--bg1);border:0.5px solid var(--border);border-radius:12px;padding:20px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+<span style="font-size:12px;padding:3px 10px;border-radius:var(--radius);background:var(--teal-bg);color:var(--teal-text)">Day 2</span>
+<span style="font-size:18px;font-weight:500">BFS / DFS</span>
+<span id="engine-status" style="font-size:11px;color:var(--text3);margin-left:auto"></span>
+</div>
+<div id="load-bar" style="margin-bottom:12px"><div class="loading-bar"></div></div>
+
+<div class="card">
+<div class="tabs" id="tabs"></div>
+<div id="panel"></div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+<script>
+let pyodide=null;
+let pyReady=false;
+
+async function initPy(){
+document.getElementById('engine-status').textContent='Python 엔진 로딩 중...';
+try{
+pyodide=await loadPyodide();
+pyReady=true;
+document.getElementById('engine-status').textContent='Python 준비 완료';
+document.getElementById('engine-status').style.color='var(--green-text)';
+document.getElementById('load-bar').style.display='none';
+const btn=document.getElementById('run-btn');
+if(btn)btn.disabled=false;
+}catch(e){
+document.getElementById('engine-status').textContent='Python 로딩 실패 — 새로고침 해주세요';
+document.getElementById('engine-status').style.color='var(--red-text)';
+document.getElementById('load-bar').style.display='none';
+}
+}
+initPy();
+
+const INDENT='    ';
+const PAIRS={'(':')','{':'}','[':']'};
+
+function setupEditor(ta){
+if(!ta||ta._setup)return;
+ta._setup=true;
+const lnEl=document.getElementById('line-nums');
+function syncLines(){if(!lnEl)return;const n=ta.value.split('\n').length;const nums=[];for(let i=1;i<=n;i++)nums.push(String(i));lnEl.textContent=nums.join('\n');}
+function syncScroll(){if(lnEl)lnEl.scrollTop=ta.scrollTop;}
+ta.addEventListener('input',syncLines);
+ta.addEventListener('scroll',syncScroll);
+syncLines();
+ta.addEventListener('keydown',function(e){
+const start=ta.selectionStart,end=ta.selectionEnd,val=ta.value;
+if(e.key==='Tab'){
+e.preventDefault();
+if(e.shiftKey){const ls=val.lastIndexOf('\n',start-1)+1;if(start===end){if(val.substring(ls,ls+4)===INDENT){ta.value=val.substring(0,ls)+val.substring(ls+4);ta.selectionStart=ta.selectionEnd=Math.max(ls,start-4);}}else{const b=val.substring(0,ls),s2=val.substring(ls,end),a=val.substring(end);const d=s2.split('\n').map(l=>l.startsWith(INDENT)?l.substring(4):l);ta.value=b+d.join('\n')+a;ta.selectionStart=ls;ta.selectionEnd=ls+d.join('\n').length;}}
+else{if(start===end){ta.value=val.substring(0,start)+INDENT+val.substring(end);ta.selectionStart=ta.selectionEnd=start+4;}else{const ls=val.lastIndexOf('\n',start-1)+1;const b=val.substring(0,ls),s2=val.substring(ls,end),a=val.substring(end);const ind=s2.split('\n').map(l=>INDENT+l);ta.value=b+ind.join('\n')+a;ta.selectionStart=ls;ta.selectionEnd=ls+ind.join('\n').length;}}
+syncLines();codes[P[cur].id]=ta.value;return;}
+if(e.key==='Enter'){e.preventDefault();const ls=val.lastIndexOf('\n',start-1)+1;const cl=val.substring(ls,start);const m=cl.match(/^(\s*)/);let ind=m?m[1]:'';if(val[start-1]===':'||val[start-1]==='{'||val[start-1]==='['||val[start-1]==='(')ind+=INDENT;ta.value=val.substring(0,start)+'\n'+ind+val.substring(end);ta.selectionStart=ta.selectionEnd=start+1+ind.length;syncLines();codes[P[cur].id]=ta.value;return;}
+if(PAIRS[e.key]&&start===end){e.preventDefault();ta.value=val.substring(0,start)+e.key+PAIRS[e.key]+val.substring(end);ta.selectionStart=ta.selectionEnd=start+1;codes[P[cur].id]=ta.value;return;}
+if((e.key===')'||e.key===']'||e.key==='}')&&val[start]===e.key&&start===end){e.preventDefault();ta.selectionStart=ta.selectionEnd=start+1;return;}
+if(e.key==='Backspace'&&start===end&&start>0&&PAIRS[val[start-1]]&&PAIRS[val[start-1]]===val[start]){e.preventDefault();ta.value=val.substring(0,start-1)+val.substring(start+1);ta.selectionStart=ta.selectionEnd=start-1;syncLines();codes[P[cur].id]=ta.value;return;}
+});
+ta.addEventListener('input',function(){codes[P[cur].id]=ta.value;});
+}
+
+const P=[
+{id:"concept",label:"개념 정리",type:"concept"},
+{id:"p1",label:"Q1. 섬의 개수",type:"problem",diff:"Silver II",
+desc:"N×M 격자에서 1은 땅, 0은 바다입니다.\n상하좌우로 연결된 1의 덩어리를 하나의 섬으로 봅니다.\n섬의 개수를 반환하세요.",
+exIn:"[[1,1,0,0,0],\n [1,1,0,0,1],\n [0,0,0,1,1],\n [0,0,0,0,0]]",exOut:"2",
+exIn2:"[[1,0,1],\n [0,0,0],\n [1,0,1]]",exOut2:"4",
+tmpl:"def solution(grid):\n    # grid: N x M 2차원 리스트 (0 또는 1)\n    # return: 섬의 개수 (int)\n    pass",
+tests:[
+{c:'solution([[1,1,0,0,0],[1,1,0,0,1],[0,0,0,1,1],[0,0,0,0,0]])',exp:2},
+{c:'solution([[1,0,1],[0,0,0],[1,0,1]])',exp:4},
+{c:'solution([[0,0,0],[0,0,0]])',exp:0},
+{c:'solution([[1,1,1],[1,1,1]])',exp:1},
+{c:'solution([[1]])',exp:1},
+{c:'solution([[0]])',exp:0}
+],
+hint:"이중 for문으로 격자를 순회하며 1을 발견하면 count += 1.\n그 위치에서 BFS/DFS로 연결된 모든 1을 0으로 바꿔서 방문 처리.\nDay 1의 4방향 이동 템플릿을 그대로 재사용!"},
+
+{id:"p2",label:"Q2. 미로 최단거리",type:"problem",diff:"Silver I",
+desc:"N×M 격자에서 (0,0)부터 (N-1,M-1)까지의 최단 거리를 구하세요.\n1은 이동 가능, 0은 벽입니다.\n상하좌우로만 이동 가능하며, 시작 칸도 거리에 포함합니다.\n도달할 수 없으면 -1을 반환하세요.",
+exIn:"[[1,0,1,1,1],\n [1,0,1,0,1],\n [1,1,1,0,1],\n [0,0,0,0,1]]",exOut:"10",
+exIn2:"[[1,0,0],\n [0,0,0]]",exOut2:"-1",
+tmpl:"def solution(grid):\n    # grid: N x M 2차원 리스트 (0 또는 1)\n    # return: 최단 거리 (int), 도달 불가 시 -1\n    pass",
+tests:[
+{c:'solution([[1,0,1,1,1],[1,0,1,0,1],[1,1,1,0,1],[0,0,0,0,1]])',exp:10},
+{c:'solution([[1,0,0],[0,0,0]])',exp:-1},
+{c:'solution([[1,1,1],[1,1,1],[1,1,1]])',exp:5},
+{c:'solution([[1]])',exp:1},
+{c:'solution([[1,0],[0,1]])',exp:-1},
+{c:'solution([[1,1],[1,1]])',exp:3}
+],
+hint:"BFS가 최단거리 보장! deque에 (x, y, dist)를 넣고 탐색.\n방문 체크는 grid[nx][ny] = 0으로 벽으로 바꿔도 되고,\n별도 visited 배열을 써도 됩니다."},
+
+{id:"p3",label:"Q3. 타겟 넘버",type:"problem",diff:"Silver II",
+desc:"정수 배열 numbers의 각 원소 앞에 +또는 -를 붙여서\n합이 target이 되는 경우의 수를 반환하세요.\n\n예: [1,1,1] target=1 → +1+1-1, +1-1+1, -1+1+1 → 3가지",
+exIn:"numbers=[1,1,1,1,1], target=3",exOut:"5",
+exIn2:"numbers=[4,1,2,1], target=4",exOut2:"2",
+tmpl:"def solution(numbers, target):\n    # numbers: 정수 리스트 (1~50개, 각 1~50)\n    # target: 목표 합 (int)\n    # return: 경우의 수 (int)\n    pass",
+tests:[
+{c:'solution([1,1,1,1,1], 3)',exp:5},
+{c:'solution([4,1,2,1], 4)',exp:2},
+{c:'solution([1], 1)',exp:1},
+{c:'solution([1,1], 0)',exp:2},
+{c:'solution([1,2,3], 6)',exp:1}
+],
+hint:"DFS 재귀: dfs(idx, current_sum)\n각 단계에서 +numbers[idx] 또는 -numbers[idx] 두 갈래.\nidx == len(numbers)이면 current_sum == target 체크."},
+
+{id:"p4",label:"Q4. 토마토 (다중 BFS)",type:"problem",diff:"Gold V",
+desc:"N×M 격자에 토마토가 있습니다.\n1: 익은 토마토, 0: 안 익은 토마토, -1: 빈 칸\n\n익은 토마토는 상하좌우 인접한 안 익은 토마토를 하루 만에 익게 합니다.\n모든 토마토가 익는 최소 일수를 반환하세요.\n처음부터 다 익어있으면 0, 모두 익을 수 없으면 -1을 반환합니다.",
+exIn:"[[0,0,0,0,0,0],\n [0,0,0,0,0,0],\n [0,0,0,0,0,0],\n [0,0,0,0,0,1]]",exOut:"8",
+exIn2:"[[1,-1,0,0,0],\n [0,-1,-1,-1,0],\n [0,0,0,0,0]]",exOut2:"-1",
+tmpl:"def solution(grid):\n    # grid: N x M 2차원 리스트 (1, 0, -1)\n    # return: 최소 일수 (int)\n    pass",
+tests:[
+{c:'solution([[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,1]])',exp:8},
+{c:'solution([[1,-1,0,0,0],[0,-1,-1,-1,0],[0,0,0,0,0]])',exp:-1},
+{c:'solution([[1,1],[1,1]])',exp:0},
+{c:'solution([[1,0,0],[0,0,0],[0,0,0]])',exp:4},
+{c:'solution([[-1,0,1],[0,-1,0],[1,0,0]])',exp:2},
+{c:'solution([[1]])',exp:0}
+],
+hint:"다중 시작점 BFS! 모든 익은 토마토(1)를 처음에 한꺼번에 큐에 넣고 시작.\n일반 BFS와 같지만 시작점이 여러 개인 것만 다릅니다.\n마지막에 0이 남아있으면 -1 반환."}
+];
+
+let cur=0;const codes={};const results={};
+P.forEach(p=>{if(p.tmpl)codes[p.id]=p.tmpl;});
+
+function renderTabs(){
+document.getElementById('tabs').innerHTML=P.map((p,i)=>{
+const r=results[p.id];let badge='';
+if(r){const pc=r.filter(x=>x.pass).length;const al=r.length;
+badge=pc===al?` <span style="color:var(--green-text);font-size:11px">${pc}/${al}</span>`:` <span style="color:var(--red-text);font-size:11px">${pc}/${al}</span>`;}
+return `<div class="tab${i===cur?' active':''}" onclick="switchTab(${i})">${p.label}${badge}</div>`;
+}).join('');
+}
+
+function switchTab(i){cur=i;renderTabs();renderPanel();
+requestAnimationFrame(()=>{const ta=document.getElementById('code-editor');if(ta)setupEditor(ta);});}
+
+function renderPanel(){
+const p=P[cur];if(p.type==='concept'){renderConcept();return;}
+const r=results[p.id];let resHTML='';
+if(r){
+const pc=r.filter(x=>x.pass).length;
+resHTML=`<div class="section-label">채점 결과 (${pc}/${r.length})</div>`;
+resHTML+=`<div class="score-bar">${r.map(x=>`<div class="score-dot ${x.pass?'p':'f'}"></div>`).join('')}</div>`;
+resHTML+=r.map((x,i)=>{
+const cls=x.error?'err':x.pass?'pass':'fail';
+const label=x.error?'ERROR':x.pass?'PASS':'FAIL';
+let detail=`TC${i+1}: ${x.call.length>50?x.call.slice(0,48)+'..':x.call} → expected: ${x.expStr}`;
+if(!x.pass&&!x.error) detail+=` / got: ${x.actStr}`;
+if(x.error) detail=`TC${i+1}\n${x.error}`;
+return `<div class="res-item ${cls}"><span style="font-weight:500;min-width:42px">${label}</span><pre style="font-family:var(--font-mono);font-size:12px;margin:0;white-space:pre-wrap;flex:1">${detail}</pre></div>`;
+}).join('');
+}
+document.getElementById('panel').innerHTML=`
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+<span style="font-size:12px;padding:3px 10px;border-radius:var(--radius);background:var(--bg2);color:var(--text2)">${p.diff}</span>
+</div>
+<div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin-bottom:12px">${p.desc}</div>
+<div class="section-label">예제</div>
+<div class="ex-box">Input:  ${p.exIn}\nOutput: ${p.exOut}</div>
+<div class="ex-box">Input:  ${p.exIn2}\nOutput: ${p.exOut2}</div>
+<div class="section-label" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+<span>코드 작성</span>
+<span style="font-size:11px;font-weight:400;color:var(--text3)">
+<span class="kb">Tab</span> 들여쓰기
+<span class="kb">Shift+Tab</span> 내어쓰기
+<span class="kb">Enter</span> 자동인덴트
+</span>
+</div>
+<div class="editor-wrap">
+<div class="editor-header"><span>Python 3</span><span>solution.py</span></div>
+<div class="editor-body">
+<div class="line-nums" id="line-nums"></div>
+<textarea class="ed" id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off">${codes[p.id]||p.tmpl}</textarea>
+</div>
+</div>
+<div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+<button class="run-btn" id="run-btn" onclick="runCode()" ${pyReady?'':'disabled'}>채점하기</button>
+<button class="hint-btn" onclick="showHint()">힌트 보기</button>
+<button class="hint-btn" onclick="resetCode()">초기화</button>
+<span id="status" style="font-size:13px;color:var(--text2)">${pyReady?'':'Python 로딩 중...'}</span>
+</div>
+<div id="hint-area"></div>
+<div id="results">${resHTML}</div>`;
+requestAnimationFrame(()=>{const ta=document.getElementById('code-editor');if(ta)setupEditor(ta);});
+}
+
+function resetCode(){const p=P[cur];codes[p.id]=p.tmpl;results[p.id]=null;renderTabs();renderPanel();}
+function showHint(){const p=P[cur];document.getElementById('hint-area').innerHTML=`<div class="concept-card" style="margin-top:10px;border-left:3px solid var(--blue-text);border-radius:0;white-space:pre-wrap">${p.hint}</div>`;}
+
+async function runCode(){
+if(!pyReady){document.getElementById('status').textContent='Python 엔진 아직 로딩 중...';return;}
+const p=P[cur];const code=document.getElementById('code-editor').value;codes[p.id]=code;
+const btn=document.getElementById('run-btn');const status=document.getElementById('status');
+btn.disabled=true;status.textContent='실행 중...';
+const testResults=[];
+for(let i=0;i<p.tests.length;i++){
+const t=p.tests[i];
+try{
+pyodide.runPython(code);
+const actual=pyodide.runPython(`
+import json
+result=${t.c}
+json.dumps(result)
+`);
+const actualVal=JSON.parse(actual);
+const expStr=JSON.stringify(t.exp);
+const actStr=JSON.stringify(actualVal);
+testResults.push({pass:expStr===actStr,call:t.c,expStr,actStr,error:null});
+}catch(e){
+let errMsg=String(e.message||e);
+const lines=errMsg.split('\n');
+const useful=lines.filter(l=>!l.trim().startsWith('at ')).slice(-3).join('\n');
+testResults.push({pass:false,call:t.c,expStr:JSON.stringify(t.exp),actStr:'ERROR',error:useful});
+}
+}
+results[p.id]=testResults;
+const pc=testResults.filter(x=>x.pass).length;
+status.textContent=pc===testResults.length?'All passed!':pc+'/'+testResults.length+' passed';
+btn.disabled=false;renderTabs();renderPanel();
+}
+
+function renderConcept(){
+document.getElementById('panel').innerHTML=`
+<div class="concept-card">
+<div style="font-weight:500;margin-bottom:8px">BFS vs DFS — 언제 뭘 쓰나?</div>
+<div style="margin-top:8px"><span style="font-weight:500;color:var(--teal-text)">BFS (너비 우선)</span><br>
+<code>deque</code> 사용, 최단 거리 보장, 가까운 것부터 탐색<br>
+→ 미로 최단거리, 토마토, 최소 이동 횟수</div>
+<div style="margin-top:8px"><span style="font-weight:500;color:var(--teal-text)">DFS (깊이 우선)</span><br>
+재귀 또는 <code>stack</code> 사용, 끝까지 파고든 후 백트래킹<br>
+→ 섬 개수, 경우의 수, 연결 요소, 순열/조합</div>
+</div>
+<div class="concept-card">
+<div style="font-weight:500;margin-bottom:8px">BFS 템플릿 (격자 탐색)</div>
+<pre style="font-family:var(--font-mono);font-size:12px;line-height:1.6;margin:0"><code>from collections import deque
+
+def bfs(grid, start_x, start_y):
+    N, M = len(grid), len(grid[0])
+    dx = [0, 0, -1, 1]
+    dy = [-1, 1, 0, 0]
+    queue = deque([(start_x, start_y, 1)])  # x, y, dist
+    visited = [[False]*M for _ in range(N)]
+    visited[start_x][start_y] = True
+
+    while queue:
+        x, y, dist = queue.popleft()
+        for d in range(4):
+            nx, ny = x + dx[d], y + dy[d]
+            if 0 <= nx < N and 0 <= ny < M:
+                if not visited[nx][ny] and grid[nx][ny] == 1:
+                    visited[nx][ny] = True
+                    queue.append((nx, ny, dist + 1))
+    return dist</code></pre>
+</div>
+<div class="concept-card">
+<div style="font-weight:500;margin-bottom:8px">DFS 템플릿 (재귀)</div>
+<pre style="font-family:var(--font-mono);font-size:12px;line-height:1.6;margin:0"><code>def dfs(grid, x, y):
+    N, M = len(grid), len(grid[0])
+    dx = [0, 0, -1, 1]
+    dy = [-1, 1, 0, 0]
+    grid[x][y] = 0  # 방문 처리 (원본 수정)
+
+    for d in range(4):
+        nx, ny = x + dx[d], y + dy[d]
+        if 0 <= nx < N and 0 <= ny < M:
+            if grid[nx][ny] == 1:
+                dfs(grid, nx, ny)</code></pre>
+</div>
+<div class="concept-card">
+<div style="font-weight:500;margin-bottom:8px">Day 1에서 가져온 재사용 패턴</div>
+<div style="line-height:1.8">
+<code>dx,dy=[0,0,-1,1],[-1,1,0,0]</code> — 4방향 이동 (Day 1 Q3)<br>
+<code>0 &lt;= nx &lt; N and 0 &lt;= ny &lt; M</code> — 범위 체크 (Day 1 Q3)<br>
+<code>[[False]*M for _ in range(N)]</code> — 2D 배열 생성 (Day 1 Q2)
+</div>
+</div>
+<div style="margin-top:16px"><button class="run-btn" onclick="switchTab(1)" style="width:100%">Q1. 섬의 개수 풀러 가기</button></div>`;
+}
+
+renderTabs();renderPanel();
+</script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BFS/DFS 치트시트 - Day 2</title>
+    <style>
+      :root {
+        --bg1: #fff;
+        --bg2: #f5f4ef;
+        --bg3: #edece7;
+        --text1: #1a1a1a;
+        --text2: #5f5e5a;
+        --text3: #888780;
+        --border: #e0dfda;
+        --blue-bg: #e6f1fb;
+        --blue-text: #0c447c;
+        --purple-bg: #eeedfe;
+        --purple-text: #3c3489;
+        --teal-bg: #e1f5ee;
+        --teal-text: #085041;
+        --red-bg: #fcebeb;
+        --red-text: #791f1f;
+        --green-bg: #eaf3de;
+        --green-text: #27500a;
+        --font-mono: "Menlo", "Monaco", "Courier New", monospace;
+        --radius: 8px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg1: #1a1a18;
+          --bg2: #2c2c2a;
+          --bg3: #3d3d3a;
+          --text1: #e8e6dd;
+          --text2: #b4b2a9;
+          --text3: #888780;
+          --border: #444441;
+          --blue-bg: #042c53;
+          --blue-text: #b5d4f4;
+          --purple-bg: #26215c;
+          --purple-text: #cecbf6;
+          --teal-bg: #04342c;
+          --teal-text: #9fe1cb;
+          --red-bg: #501313;
+          --red-text: #f7c1c1;
+          --green-bg: #173404;
+          --green-text: #c0dd97;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font-family: -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg3);
+        color: var(--text1);
+        padding: 20px;
+        line-height: 1.7;
+      }
+      .container {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .subtitle {
+        font-size: 13px;
+        color: var(--text2);
+        margin-bottom: 20px;
+      }
+      .t-btn {
+        padding: 8px 14px;
+        font-size: 12px;
+        cursor: pointer;
+        border-radius: var(--radius);
+        border: 0.5px solid var(--border);
+        background: transparent;
+        color: var(--text2);
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .t-btn.active {
+        background: var(--purple-bg);
+        color: var(--purple-text);
+        border-color: var(--purple-text);
+      }
+      .t-btn:hover {
+        border-color: var(--text3);
+      }
+      .code-box {
+        background: var(--bg2);
+        border-radius: var(--radius);
+        padding: 14px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 1.8;
+        margin: 8px 0;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .line-same {
+        color: var(--text3);
+      }
+      .line-change {
+        color: var(--text1);
+        font-weight: 500;
+      }
+      .hl-what {
+        display: inline-block;
+        padding: 0 4px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .hl-green {
+        background: var(--teal-bg);
+        color: var(--teal-text);
+      }
+      .hl-blue {
+        background: var(--blue-bg);
+        color: var(--blue-text);
+      }
+      .hl-purple {
+        background: var(--purple-bg);
+        color: var(--purple-text);
+      }
+      .tip-box {
+        font-size: 12px;
+        padding: 10px 14px;
+        border-left: 3px solid var(--purple-text);
+        background: var(--purple-bg);
+        color: var(--purple-text);
+        border-radius: 0;
+        margin: 12px 0;
+        line-height: 1.7;
+      }
+      .tip-box2 {
+        font-size: 12px;
+        padding: 10px 14px;
+        border-left: 3px solid var(--teal-text);
+        background: var(--teal-bg);
+        color: var(--teal-text);
+        border-radius: 0;
+        margin: 12px 0;
+        line-height: 1.7;
+      }
+      .vs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .vs-card {
+        padding: 10px;
+        border-radius: var(--radius);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        margin: 10px 0;
+        font-size: 12px;
+        color: var(--text2);
+        flex-wrap: wrap;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+      }
+      .card {
+        background: var(--bg1);
+        border: 0.5px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 16px;
+      }
+      .btn-wrap {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>BFS/DFS 템플릿 치트시트</h1>
+      <p class="subtitle">Day 2 — 템플릿 4개 + 판단 공식</p>
+
+      <div class="card">
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background: var(--text3)"></div>
+            고정
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background: var(--teal-text)"></div>
+            시작점
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background: var(--blue-text)"></div>
+            종료 조건
+          </div>
+          <div class="legend-item">
+            <div
+              class="legend-dot"
+              style="background: var(--purple-text)"
+            ></div>
+            다음 노드 조건
+          </div>
+        </div>
+        <div class="btn-wrap" id="btns"></div>
+        <div id="content"></div>
+      </div>
+    </div>
+
+    <script>
+      const items = [
+        {
+          id: 0,
+          label: "1. BFS 템플릿",
+          code: `<span class="line-same">from collections import deque</span>
+
+<span class="line-same">def bfs(grid):</span>
+<span class="line-same">    N, M = len(grid), len(grid[0])</span>
+<span class="line-same">    dx, dy = [0,0,-1,1], [-1,1,0,0]</span>
+<span class="line-change">    <span class="hl-what hl-green">시작</span>  queue = deque([<span style="color:var(--teal-text);font-weight:500">(시작x, 시작y, 초기값)</span>])</span>
+<span class="line-same">    visited = [[False]*M for _ in range(N)]</span>
+<span class="line-same">    visited[시작x][시작y] = True</span>
+
+<span class="line-same">    while queue:</span>
+<span class="line-same">        x, y, val = queue.popleft()</span>
+<span class="line-change">        <span class="hl-what hl-blue">종료</span>  if <span style="color:var(--blue-text);font-weight:500">도착 조건</span>: return val</span>
+<span class="line-same">        for d in range(4):</span>
+<span class="line-same">            nx, ny = x+dx[d], y+dy[d]</span>
+<span class="line-same">            if 0 <= nx < N and 0 <= ny < M:</span>
+<span class="line-change">                <span class="hl-what hl-purple">조건</span>  if not visited[nx][ny] and <span style="color:var(--purple-text);font-weight:500">이동 가능</span>:</span>
+<span class="line-same">                    visited[nx][ny] = True   # 넣을 때 체크!</span>
+<span class="line-same">                    queue.append((nx, ny, val+1))</span>
+<span class="line-same">    return -1</span>`,
+          tip: `<strong>용도:</strong> 최단거리, 최소 이동, 레벨별 탐색<br>
+<strong>핵심:</strong> deque + popleft = FIFO → 가까운 것부터 → 최단 보장<br>
+<strong>적용:</strong> 미로 최단거리, 토마토, 게임 맵 최단거리`,
+        },
+
+        {
+          id: 1,
+          label: "2. DFS 격자",
+          code: `<span class="line-same">def solution(grid):</span>
+<span class="line-same">    N, M = len(grid), len(grid[0])</span>
+<span class="line-same">    dx, dy = [0,0,-1,1], [-1,1,0,0]</span>
+<span class="line-same">    count = 0</span>
+
+<span class="line-same">    def dfs(x, y):</span>
+<span class="line-same">        grid[x][y] = 0               # 방문 처리</span>
+<span class="line-same">        for d in range(4):</span>
+<span class="line-same">            nx, ny = x+dx[d], y+dy[d]</span>
+<span class="line-same">            if 0 <= nx < N and 0 <= ny < M:</span>
+<span class="line-change">                <span class="hl-what hl-purple">조건</span>  if <span style="color:var(--purple-text);font-weight:500">grid[nx][ny] == 1</span>:  # 탐색 대상이면</span>
+<span class="line-same">                    dfs(nx, ny)</span>
+
+<span class="line-same">    for i in range(N):</span>
+<span class="line-same">        for j in range(M):</span>
+<span class="line-change">            <span class="hl-what hl-green">시작</span>  if <span style="color:var(--teal-text);font-weight:500">grid[i][j] == 1</span>:    # 새 덩어리 발견</span>
+<span class="line-same">                count += 1</span>
+<span class="line-same">                dfs(i, j)</span>
+<span class="line-change">    <span class="hl-what hl-blue">종료</span>  return <span style="color:var(--blue-text);font-weight:500">count</span>               # 전체 순회 끝</span>`,
+          tip: `<strong>용도:</strong> 연결 요소 개수, 영역 크기, 색칠 문제<br>
+<strong>핵심:</strong> 이중 for문으로 새 덩어리 발견 → DFS로 전부 방문 처리<br>
+<strong>적용:</strong> 섬의 개수, 단지 번호 붙이기, 영역 나누기`,
+        },
+
+        {
+          id: 2,
+          label: "3. DFS 재귀",
+          code: `<span class="line-same">def solution(items, target):</span>
+<span class="line-same">    count = 0</span>
+
+<span class="line-same">    def dfs(idx, current):</span>
+<span class="line-same">        nonlocal count</span>
+<span class="line-change">        <span class="hl-what hl-blue">종료</span>  if <span style="color:var(--blue-text);font-weight:500">idx == len(items)</span>:     # 모든 원소 처리</span>
+<span class="line-change">            if <span style="color:var(--blue-text);font-weight:500">current == target</span>:</span>
+<span class="line-same">                count += 1</span>
+<span class="line-same">            return</span>
+
+<span class="line-change">        <span class="hl-what hl-purple">분기1</span> dfs(idx+1, <span style="color:var(--purple-text);font-weight:500">current + items[idx]</span>)  # 선택 A</span>
+<span class="line-change">        <span class="hl-what hl-purple">분기2</span> dfs(idx+1, <span style="color:var(--purple-text);font-weight:500">current - items[idx]</span>)  # 선택 B</span>
+
+<span class="line-change">    <span class="hl-what hl-green">시작</span>  dfs(<span style="color:var(--teal-text);font-weight:500">0, 0</span>)                      # idx=0, 합=0</span>
+<span class="line-same">    return count</span>`,
+          tip: `<strong>용도:</strong> 경우의 수, 부분집합, 타겟 넘버<br>
+<strong>핵심:</strong> 격자가 아님! 4방향 대신 선택지(+/-)로 분기<br>
+<strong>적용:</strong> 타겟 넘버, 부분집합의 합, 비밀번호 조합`,
+        },
+
+        {
+          id: 3,
+          label: "4. DFS 백트래킹",
+          code: `<span class="line-same">def solution(items, target_len):</span>
+<span class="line-same">    results = []</span>
+
+<span class="line-same">    def dfs(start, path):</span>
+<span class="line-change">        <span class="hl-what hl-blue">종료</span>  if <span style="color:var(--blue-text);font-weight:500">len(path) == target_len</span>:</span>
+<span class="line-same">            results.append(path[:])</span>
+<span class="line-same">            return</span>
+
+<span class="line-change">        <span class="hl-what hl-purple">분기</span>  for i in range(<span style="color:var(--purple-text);font-weight:500">start, len(items)</span>):  # 조합</span>
+<span class="line-same">            path.append(items[i])</span>
+<span class="line-same">            dfs(i+1, path)             # i+1 → 조합</span>
+<span class="line-same">            path.pop()                 # 백트래킹!</span>
+
+<span class="line-change">    <span class="hl-what hl-green">시작</span>  dfs(<span style="color:var(--teal-text);font-weight:500">0, []</span>)</span>
+<span class="line-same">    return results</span>
+
+<span class="line-same"># 순열로 바꾸려면?</span>
+<span class="line-change"># for i in range(<span style="color:var(--purple-text);font-weight:500">0, len(items)</span>):     # 0부터</span>
+<span class="line-change">#     if <span style="color:var(--purple-text);font-weight:500">items[i] not in path</span>:    # 중복 체크</span>`,
+          tip: `<strong>용도:</strong> 조합(nCr), 순열(nPr), N-Queen, 스도쿠<br>
+<strong>핵심:</strong> for문 + path.pop() 백트래킹<br>
+<strong>조합 → 순열:</strong> dfs(i+1) → dfs(0) + 중복 체크`,
+        },
+
+        { id: 4, label: "5. 판단 공식", extra: true },
+      ];
+
+      let curI = 0;
+      function render() {
+        document.getElementById("btns").innerHTML = items
+          .map(
+            (it) =>
+              `<div class="t-btn${it.id === curI ? " active" : ""}" onclick="goI(${it.id})">${it.label}</div>`,
+          )
+          .join("");
+        const it = items[curI];
+        if (it.extra) {
+          document.getElementById("content").innerHTML = `
+<div class="vs">
+<div class="vs-card" style="background:var(--teal-bg);color:var(--teal-text)">
+<div style="font-weight:500;margin-bottom:6px"><strong>BFS 쓰는 문제</strong></div>
+<div style="line-height:1.8">
+"최단" 거리 / 최소 이동<br>
+레벨별 탐색<br>
+동시에 퍼지는 것 (토마토)<br>
+가중치 없는 최단경로
+</div>
+</div>
+<div class="vs-card" style="background:var(--purple-bg);color:var(--purple-text)">
+<div style="font-weight:500;margin-bottom:6px"><strong>DFS 쓰는 문제</strong></div>
+<div style="line-height:1.8">
+연결 요소 / 섬 개수<br>
+경우의 수 / 조합 / 순열<br>
+백트래킹 (N-Queen 등)<br>
+모든 경로 찾기
+</div>
+</div>
+</div>
+<div class="tip-box2">
+<strong>판단 공식:</strong><br>
+"최단", "최소", "가장 빠른" → <strong>BFS</strong><br>
+"모든 경우", "개수", "가능한" → <strong>DFS</strong><br>
+"연결된 덩어리" → <strong>DFS</strong> (코드 짧음)<br><br>
+<strong>템플릿 선택:</strong><br>
+격자 위 이동 → 1번 BFS 또는 2번 DFS 격자<br>
+배열에서 고르기 → 3번 DFS 재귀<br>
+조합/순열 만들기 → 4번 DFS 백트래킹
+</div>`;
+        } else {
+          document.getElementById("content").innerHTML = `
+<div class="code-box">${it.code}</div>
+<div class="tip-box">${it.tip}</div>`;
+        }
+      }
+      function goI(id) {
+        curI = id;
+        render();
+      }
+      render();
+    </script>
+  </body>
+</html>
